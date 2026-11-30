@@ -11,6 +11,7 @@ const MENU = [
   ["/console/crises", "Crises", ["EmergencyCoordinator", "CaseManager", "SystemAdmin"]],
   ["/console/organisations", "Organisations", ["EmergencyCoordinator", "SystemAdmin"]],
   ["/console/analytics", "Analytics", ["EmergencyCoordinator", "CaseManager", "SystemAdmin"]],
+  ["/console/cases/unresolved", "Open requests", ["EmergencyCoordinator", "CaseManager", "SystemAdmin"]],
   ["/console/requests", "All requests", ["EmergencyCoordinator", "CaseManager"]],
   ["/console/shelters", "Shelters", ["ShelterAdmin", "EmergencyCoordinator", "CaseManager"]],
   ["/console/resources", "Resources", ["LogisticsManager", "EmergencyCoordinator"]],
@@ -67,7 +68,7 @@ const METRICS = {
 
 export function Dashboard() {
   const [m, setM] = useState(null); const [err, setErr] = useState("");
-  useEffect(() => { api.metrics().then(setM).catch((e) => setErr(e.message)); }, []);
+  useEffect(() => { const load = () => api.metrics().then(x => { setM(x); setErr(""); }).catch((e) => setErr(e.message)); load(); const id = setInterval(load, 30000); return () => clearInterval(id); }, []);
   if (err) return <p className="error">{err}</p>;
   if (!m) return <p className="muted">Loading...</p>;
   return (<><h2>Dashboard</h2><p className="muted">Click a card with an arrow to see the records behind the number.</p>
@@ -79,13 +80,13 @@ export function Dashboard() {
     })}</div></>);
 }
 
-const TITLES = { unresolved: "Unresolved cases", overdue: "Overdue cases", escalated: "Escalated cases", suspicious: "Suspicious requests", pendingAi: "Pending AI reviews", aiFallback: "AI fallback suggestions" };
+const TITLES = { all: "All requests (latest 100)", unresolved: "Unresolved cases", overdue: "Overdue cases", escalated: "Escalated cases", suspicious: "Suspicious requests", pendingAi: "Pending AI reviews", aiFallback: "AI fallback suggestions" };
 const when = (d) => (d ? new Date(d).toLocaleString() : "-");
 
 export function Cases() {
   const { filter } = useParams();
   const [res, setRes] = useState(null); const [err, setErr] = useState("");
-  useEffect(() => { setRes(null); api.cases(filter).then(setRes).catch((e) => setErr(e.message)); }, [filter]);
+  useEffect(() => { setRes(null); const load = () => api.cases(filter).then(x => { setRes(x); setErr(""); }).catch((e) => setErr(e.message)); load(); const id = setInterval(load, 30000); return () => clearInterval(id); }, [filter]);
   return (<>
     <Link to="/console" className="back">← Dashboard</Link>
     <h2>{TITLES[filter] || "Cases"}</h2>
