@@ -39,6 +39,10 @@ async function request(path, options = {}) {
     },
   });
   const data = await res.json().catch(() => null);
+  if (res.status === 401 && auth.token && !path.startsWith("/api/auth/")) {   // token expired (60 min): go back to login instead of showing a confusing error
+    auth.clear(); window.location.assign("/login");
+    throw new Error("Your session expired. Please log in again.");
+  }
   if (!res.ok) {
     // backend sends { error } or ASP.NET validation { errors: { Field: [msgs] } }
     const first = data?.errors ? Object.values(data.errors).flat()[0] : null;
@@ -53,11 +57,18 @@ export const api = {
   register: (d) => post("/api/auth/register", d),                                        // { email, password, fullName, phone }
   submitRequest: (d) => post("/api/requests", d),                                        // Citizen only
   myRequests: () => request("/api/requests/mine"),
+  deferredRecommendations: () => request("/api/ai-recommendations?status=Deferred"),
   pendingRecommendations: () => request("/api/ai-recommendations?status=PendingReview"),
   decide: (id, action, finalValueJson, reason) => post(`/api/ai-recommendations/${id}/decision`, { action, finalValueJson, reason }),
   pendingApproval: () => request("/api/ai-recommendations/pending-approval"),            // EmergencyCoordinator only
   secondApproval: (id, approve, reason) => post(`/api/ai-recommendations/${id}/second-approval`, { approve, reason }),
-  publicShelters: () => request("/api/shelters/public"),
+  publicShelters: async () => {
+    const res = await doFetch(`${BASE}/api/shelters/public`, { headers: { Accept: "application/json" }, cache: "no-store" });
+    if (!res.ok) throw new Error(`Shelter API returned ${res.status}.`);
+    const data = await res.json();
+    if (!Array.isArray(data)) throw new Error("Unexpected response from shelter API.");
+    return data;
+  },
   publicAlerts: () => request("/api/alerts/public"),
   ask: (message, language) => post("/api/assistant/ask", { message, language }),   // public chatbot
   metrics: () => request("/api/dashboard/metrics"),
