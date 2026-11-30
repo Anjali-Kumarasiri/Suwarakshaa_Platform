@@ -1,0 +1,1 @@
+export default function App(){ return <div style={{fontFamily:"sans-serif",padding:40}}><h1>Suwarakshaa - Frontend Working</h1><p>Member E - Frontend Core setup done. Pages will be wired next.</p></div> }
