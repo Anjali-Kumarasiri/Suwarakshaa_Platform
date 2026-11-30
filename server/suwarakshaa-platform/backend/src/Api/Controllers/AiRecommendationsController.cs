@@ -28,6 +28,8 @@ public class AiRecommendationsController : ControllerBase
         {
             if (!Enum.TryParse<RecommendationStatus>(status, true, out var s)) return BadRequest(new { error = "Unknown status." });
             q = q.Where(r => r.Status == s);
+            if (s == RecommendationStatus.Deferred)
+                q = q.Where(r => !_db.HumanDecisions.Any(d => d.RecommendationId == r.RecommendationId && d.RequiresSecondApproval && d.SecondApprovedAt == null));
         }
         var items = await (from r in q
                            from rq in _db.AssistanceRequests.Where(x => x.RequestId == r.RequestId)
@@ -52,7 +54,7 @@ public class AiRecommendationsController : ControllerBase
             return Ok(new
             {
                 d.DecisionId, Action = d.Action.ToString(), d.DecidedAt, requiresSecondApproval = d.RequiresSecondApproval,
-                message = d.RequiresSecondApproval ? "Critical decision recorded. It will take effect after a different Emergency Coordinator approves it." : "Decision applied."
+                message = d.RequiresSecondApproval ? "Critical decision recorded. It will take effect after a different Emergency Coordinator approves it." : "Decision recorded. Request updates are processed in the background."
             });
         }
         catch (KeyNotFoundException e)        { return NotFound(new { error = e.Message }); }
