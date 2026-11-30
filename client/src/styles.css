@@ -180,3 +180,10 @@ main.console{max-width:none;padding:0;margin:0}
 .content input[type=checkbox],.card input[type=checkbox]{width:auto;margin-right:6px}
 .alertbar{display:flex;gap:10px;align-items:center;justify-content:center;background:#fff4d6;color:#5c4200;padding:8px 14px;font-size:14px;border-bottom:1px solid #f0d58a}
 .alertbar.critical{background:#fdecea;color:#8c1d14;border-color:#f3c1bb}.alertbar button{background:none;border:0;cursor:pointer;color:inherit}
+.map{width:100%;min-height:420px;border-radius:12px;margin-bottom:14px;background:#dfe9e8;position:relative;z-index:0}
+.leaflet-container{font:inherit}
+
+/* Citizen shelter map controls */
+.map-actions{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:10px 0}
+.shelter-map-row{padding:12px 0;border-bottom:1px solid #e0e7e6}
+.shelter-map-row:last-child{border-bottom:0}
