@@ -12,7 +12,6 @@ const MENU = [
   ["/console/organisations", "Organisations", ["EmergencyCoordinator", "SystemAdmin"]],
   ["/console/analytics", "Analytics", ["EmergencyCoordinator", "CaseManager", "SystemAdmin"]],
   ["/console/cases/unresolved", "Open requests", ["EmergencyCoordinator", "CaseManager", "SystemAdmin"]],
-  ["/console/map", "Requests map", ["EmergencyCoordinator", "CaseManager", "SystemAdmin"]],
   ["/console/requests", "All requests", ["EmergencyCoordinator", "CaseManager"]],
   ["/console/shelters", "Shelters", ["ShelterAdmin", "EmergencyCoordinator", "CaseManager"]],
   ["/console/resources", "Resources", ["LogisticsManager", "EmergencyCoordinator"]],
