@@ -16,7 +16,7 @@ export default function CitizenRequest() {
   const [mine, setMine] = useState([]);
 
   const load = () => api.myRequests().then(setMine).catch(() => {});
-  useEffect(() => { load(); }, []);
+  useEffect(() => { load(); const timer = setInterval(load, 5000); return () => clearInterval(timer); }, []);
 
   const useMyLocation = () => navigator.geolocation.getCurrentPosition(
     (p) => setCoords({ latitude: p.coords.latitude, longitude: p.coords.longitude }),
